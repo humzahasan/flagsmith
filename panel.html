@@ -453,6 +453,13 @@ body.sidebar-collapsed #mainTopBar { display: flex; }
 .hit-path:hover { color: var(--accent); }
 .hit pre { max-height: 260px; margin: 0; padding: 8px; border-top: 1px solid var(--border); background: var(--bg-input); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 
+/* ---------- First-run privacy notice ---------- */
+#consentView { display: flex; align-items: center; justify-content: center; flex: 1 1 auto; min-height: 0; padding: 12px; }
+#consentView .modal-card { max-width: 540px; }
+#consentView ul { display: flex; flex-direction: column; gap: 6px; margin: 0; padding-left: 18px; }
+#consentView .modal-actions { align-items: center; }
+#consentView a { color: var(--accent); }
+
 /* ---------- Setup wizard ---------- */
 #setupView { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .setup-head { display: flex; align-items: center; flex-shrink: 0; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border); }
@@ -528,6 +535,8 @@ body.sidebar-collapsed #mainTopBar { display: flex; }
   .setup-body { padding-top: 6px; }
   .modal { padding: 6px; }
   .modal-card { gap: 6px; }
+  #consentView { padding: 6px; }
+  #consentView .modal-card { max-width: 860px; }
   #confirmItems { max-height: 74px; }
 }
 
@@ -545,7 +554,24 @@ body.sidebar-collapsed #mainTopBar { display: flex; }
   <button type="button" class="btn small" id="dirtyDismissBtn">Dismiss</button>
 </div>
 
-<header id="appHeader">
+<section id="consentView" aria-labelledby="consentTitle" hidden>
+  <div class="modal-card">
+    <h2 id="consentTitle">🚩 Before FlagLens reads this site</h2>
+    <p>FlagLens reads data from the website you are inspecting so it can find, show and change its feature flags. Everything stays on this device.</p>
+    <ul>
+      <li><strong>Reads:</strong> LocalStorage, SessionStorage, cookies and the site's address, plus page state when you search it. These can include sensitive values, such as sign-in tokens.</li>
+      <li><strong>Saves on this device:</strong> your setup for each site, presets, panel settings, and your last 75 changes with their old and new values.</li>
+      <li><strong>Shares:</strong> nothing. No data goes to the developer or anyone else.</li>
+    </ul>
+    <p class="muted">Nothing on the page is read until you agree. If you don't agree, close this panel or remove FlagLens.</p>
+    <div class="modal-actions">
+      <a class="grow" href="https://github.com/humzahasan/flagsmith/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">Privacy policy</a>
+      <button type="button" class="btn primary" id="consentAgreeBtn">Agree and Continue</button>
+    </div>
+  </div>
+</section>
+
+<header id="appHeader" hidden>
   <h1>🚩 <span class="label-wide">FlagLens</span></h1>
   <span id="hostLabel" class="mono ellipsis">Connecting…</span>
   <span id="profileLabel" class="badge ellipsis" hidden></span>
@@ -557,7 +583,7 @@ body.sidebar-collapsed #mainTopBar { display: flex; }
   <button type="button" class="btn icon" id="themeBtn" title="Switch theme" aria-label="Switch theme">🌙</button>
 </header>
 
-<main id="workspace">
+<main id="workspace" hidden>
   <aside id="sidebar" aria-label="Feature flags">
     <div class="sidebar-head">
       <select id="presetSelect" aria-label="Preset"></select>

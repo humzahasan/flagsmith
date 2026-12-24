@@ -9,6 +9,7 @@ FlagLens has no built-in knowledge of any app. The first time you open it on a s
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Click **Load unpacked** and select this folder.
 3. Open DevTools on any site and choose the **🚩 FlagLens** tab. It may be behind the `»` menu.
+4. Read the privacy notice and choose **Agree and Continue**. FlagLens reads nothing from the page before that. It asks only once.
 
 Needs Chrome 105 or later. There is no build step.
 
@@ -40,6 +41,10 @@ Reopen this view at any time with **⚙ Sources**. Export the mappings to share 
 - **Cookies:** page scripts cannot see HttpOnly cookies, or read a cookie's path, domain or expiry. If a cookie was set with a specific path or domain, enter the same values in **⚙ Sources**. FlagLens refuses a write that would create a duplicate. Cookies it writes last one year, use `SameSite=Lax`, and are `Secure` on HTTPS.
 - **Undo:** the audit log keeps the last 75 changes. Undo works only on the site where the change was made. After **Clear All LocalStorage** or **Clear SessionStorage**, undo works only until DevTools closes, because that data can include session tokens and is never saved.
 
+## Privacy
+
+Everything stays on your device. See the [privacy policy](PRIVACY.md) and [terms of use](TERMS.md).
+
 ## Files
 
 | File | Purpose |
@@ -49,6 +54,8 @@ Reopen this view at any time with **⚙ Sources**. Export the mappings to share 
 | `panel.html` | Markup and styles |
 | `panel.js` | All panel behavior |
 | `generate_icons.py` | Regenerates the icons (needs Pillow) |
+| `PRIVACY.md`, `TERMS.md` | Privacy policy and terms of use |
+| `STORE_LISTING.md`, `store/` | Chrome Web Store text, checklist and screenshots |
 
 To package it for the Chrome Web Store:
 

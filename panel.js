@@ -42,10 +42,15 @@ const INSPECTOR_MIN = 96;
 const DRAWER_MIN = 110;
 const DRAWER_MIN_SHORT = 36;
 const SHORT_PANE_HEIGHT = 340;
+// Raise this whenever FlagLens reads, saves or shares anything new, so that everyone is asked again.
+const CONSENT_VERSION = 1;
 const FLAG_PREFIX_PATTERN = /^([a-zA-Z0-9]{2,12}[_.-])/;
 const NARROW_MEDIA = window.matchMedia('(max-width: 640px)');
 
 const dom = {
+  consentView: document.getElementById('consentView'),
+  consentAgreeBtn: document.getElementById('consentAgreeBtn'),
+  appHeader: document.getElementById('appHeader'),
   dirtyBanner: document.getElementById('dirtyBanner'),
   dirtyReloadBtn: document.getElementById('dirtyReloadBtn'),
   dirtyDismissBtn: document.getElementById('dirtyDismissBtn'),
@@ -943,8 +948,10 @@ function pageReadStateValue(args) {
 /**
  * Runs one of the functions above in the inspected tab. Arguments travel as a
  * JSON string literal that the page parses, so no user text is ever code.
+ * This is the only way into the page, so it refuses to run before the user agrees.
  */
 function evalInPage(fn, args = {}, helpers = []) {
+  if (!state.consented) return Promise.reject(new Error('Agree to the privacy notice first.'));
   const literal = JSON.stringify(JSON.stringify(args)).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   const source = `(() => { ${helpers.map(String).join('\n')}\nreturn (${String(fn)})(JSON.parse(${literal})); })()`;
   return new Promise((resolve, reject) => {
@@ -982,6 +989,7 @@ const DEFAULT_UI = {
 
 const state = {
   page: { host: '', hostname: '', origin: '', reachable: false, error: '' },
+  consented: false,
   profiles: [],
   presets: [],
   audit: [],
@@ -3846,29 +3854,73 @@ function handleExternalChange(changes, area) {
 
 /** Called by devtools.js each time the user switches back to this panel. */
 window.__flaglensOnPanelShown = () => {
+  if (!state.consented) return;
   applyInspectorSize();
   syncFlags();
   if (state.setup.open) runScan();
 };
 
-async function start() {
+function isConsentCurrent(consent) {
+  return isPlainObject(consent) && consent.version >= CONSENT_VERSION;
+}
+
+/** Shows the privacy notice and waits until the user agrees, here or in another DevTools window. */
+function requestConsent() {
+  dom.consentView.hidden = false;
+  return new Promise((resolve) => {
+    const finish = () => {
+      chrome.storage.onChanged.removeListener(onChanged);
+      dom.consentView.hidden = true;
+      resolve();
+    };
+    const onChanged = (changes, area) => {
+      if (area === 'local' && changes.consent && isConsentCurrent(changes.consent.newValue)) finish();
+    };
+    chrome.storage.onChanged.addListener(onChanged);
+    dom.consentAgreeBtn.addEventListener('click', async () => {
+      await storageSet({ consent: { version: CONSENT_VERSION, agreedAt: Date.now() } });
+      finish();
+    }, { once: true });
+  });
+}
+
+/** Loads everything FlagLens has saved. Returns the saved consent, if any. */
+async function loadSaved() {
   try {
-    const saved = await storageGet({ ui: {}, domainProfiles: [], presets: [], auditLog: [] });
+    const saved = await storageGet({ ui: {}, domainProfiles: [], presets: [], auditLog: [], consent: null });
     state.ui = { ...DEFAULT_UI, ...saved.ui };
     state.profiles = saved.domainProfiles.map(normalizeProfile).filter(Boolean);
     state.presets = saved.presets.map(normalizePreset).filter(Boolean);
     state.audit = saved.auditLog;
+    return saved.consent;
   } catch (error) {
     toast(`Could not load saved FlagLens settings: ${error.message}`, 'error');
+    return null;
   }
-  dom.autoReloadChk.checked = state.ui.autoReload;
+}
+
+async function start() {
+  const consent = await loadSaved();
   applyTheme();
+  const firstRun = !isConsentCurrent(consent);
+  if (firstRun) {
+    await requestConsent();
+    await loadSaved();
+    applyTheme();
+  }
+  state.consented = true;
+  dom.appHeader.hidden = false;
+  dom.workspace.hidden = false;
+
+  dom.autoReloadChk.checked = state.ui.autoReload;
   applyLayout();
   showDrawerTab(state.ui.drawerTab, { persist: false });
   wireEvents();
   renderPresets();
   renderAudit();
   await syncFlags();
+  // The button that had focus is gone, so give keyboard users a place to continue from.
+  if (firstRun) (state.setup.open ? dom.domainPatternInput : dom.flagList).focus({ preventScroll: true });
 }
 
 start();
