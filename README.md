@@ -1,14 +1,14 @@
-# 🚩 FlagSmith: Dynamic Feature Flag Panel
+# 🚩 FlagLens: Dynamic Feature Flag Panel
 
 A Chrome DevTools panel for finding, filtering, toggling and presetting client-side feature flags in LocalStorage, SessionStorage and cookies. It also searches Redux and other global page state.
 
-FlagSmith has no built-in knowledge of any app. The first time you open it on a site, it scans page storage and asks you where the flags are, then remembers your answer for that domain.
+FlagLens has no built-in knowledge of any app. The first time you open it on a site, it scans page storage and asks you where the flags are, then remembers your answer for that domain.
 
 ## Install
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Click **Load unpacked** and select this folder.
-3. Open DevTools on any site and choose the **🚩 FlagSmith** tab. It may be behind the `»` menu.
+3. Open DevTools on any site and choose the **🚩 FlagLens** tab. It may be behind the `»` menu.
 
 Needs Chrome 105 or later. There is no build step.
 
@@ -34,10 +34,10 @@ Reopen this view at any time with **⚙ Sources**. Export the mappings to share 
 
 ## Good to know
 
-- **Permissions:** FlagSmith requests only `storage`. It reads and writes the page through `chrome.devtools.inspectedWindow.eval()`, and its content security policy blocks all network requests.
+- **Permissions:** FlagLens requests only `storage`. It reads and writes the page through `chrome.devtools.inspectedWindow.eval()`, and its content security policy blocks all network requests.
 - **Formats are preserved:** `"Y"` flips to `"N"`, `["Y"]` to `["N"]`, and `true` to `false`.
 - **Writes are all-or-nothing:** if one write in a batch fails, the others are rolled back.
-- **Cookies:** page scripts cannot see HttpOnly cookies, or read a cookie's path, domain or expiry. If a cookie was set with a specific path or domain, enter the same values in **⚙ Sources**. FlagSmith refuses a write that would create a duplicate. Cookies it writes last one year, use `SameSite=Lax`, and are `Secure` on HTTPS.
+- **Cookies:** page scripts cannot see HttpOnly cookies, or read a cookie's path, domain or expiry. If a cookie was set with a specific path or domain, enter the same values in **⚙ Sources**. FlagLens refuses a write that would create a duplicate. Cookies it writes last one year, use `SameSite=Lax`, and are `Secure` on HTTPS.
 - **Undo:** the audit log keeps the last 75 changes. Undo works only on the site where the change was made. After **Clear All LocalStorage** or **Clear SessionStorage**, undo works only until DevTools closes, because that data can include session tokens and is never saved.
 
 ## Files
@@ -53,5 +53,5 @@ Reopen this view at any time with **⚙ Sources**. Export the mappings to share 
 To package it for the Chrome Web Store:
 
 ```sh
-zip flagsmith.zip manifest.json devtools.html devtools.js panel.html panel.js icon*.png
+zip flaglens.zip manifest.json devtools.html devtools.js panel.html panel.js icon*.png
 ```

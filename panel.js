@@ -1,7 +1,7 @@
 'use strict';
 
 /* ==========================================================================
- * FlagSmith panel engine
+ * FlagLens panel engine
  *
  *  1. Constants and DOM references
  *  2. Small utilities
@@ -1048,7 +1048,7 @@ function storageSet(items) {
   return new Promise((resolve) => {
     chrome.storage.local.set({ ...items, lastWriter }, () => {
       const failure = chrome.runtime.lastError;
-      if (failure) toast(`Could not save FlagSmith settings: ${failure.message}`, 'error');
+      if (failure) toast(`Could not save FlagLens settings: ${failure.message}`, 'error');
       resolve(!failure);
     });
   });
@@ -2273,7 +2273,7 @@ async function deleteSelectedPreset() {
   if (!preset) return;
   const confirmed = await confirmAction({
     title: `Delete “${preset.name}”?`,
-    text: 'The preset is removed from FlagSmith. Flags in page storage are not changed.',
+    text: 'The preset is removed from FlagLens. Flags in page storage are not changed.',
     confirmLabel: 'Delete Preset'
   });
   if (!confirmed) return;
@@ -2290,7 +2290,7 @@ function exportSelectedPreset() {
   if (!preset) return;
   if (state.presetDraft && state.presetDraft.dirty) toast('Exporting the last saved version. Your unsaved edits are not included.', 'warn');
   const slug = preset.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'preset';
-  downloadJson(`flagsmith_preset_${slug}.json`, preset.values);
+  downloadJson(`flaglens_preset_${slug}.json`, preset.values);
 }
 
 async function importPresets(files) {
@@ -2306,7 +2306,7 @@ async function importPresets(files) {
       toast(`${file.name} is not a preset. Expected a JSON object like { "Alias.flag": true }.`, 'error');
       continue;
     }
-    const name = file.name.replace(/\.json$/i, '').replace(/^flagsmith_preset_/, '').replace(/_+/g, ' ').trim() || 'Imported preset';
+    const name = file.name.replace(/\.json$/i, '').replace(/^flaglens_preset_/, '').replace(/_+/g, ' ').trim() || 'Imported preset';
     const preset = { id: uid(), name: uniquePresetName(name), updatedAt: Date.now(), values };
     state.presets = [...state.presets, preset];
     imported.push(preset);
@@ -2663,7 +2663,7 @@ function renderSetup() {
   dom.setupTitle.textContent = activeProfile ? '⚙ Sources' : '🎯 First-Time Setup';
   dom.setupIntro.textContent = activeProfile
     ? `Flags on ${page.host || 'this page'} are read from the “${activeProfile.pattern}” profile.`
-    : `FlagSmith does not know where ${page.host || 'this page'} keeps its feature flags yet. Pick them from the scanner, or add a source by hand.`;
+    : `FlagLens does not know where ${page.host || 'this page'} keeps its feature flags yet. Pick them from the scanner, or add a source by hand.`;
 
   const root = getRootDomain(page.hostname);
   dom.useRootBtn.hidden = !root;
@@ -2968,7 +2968,7 @@ async function resetDomainMapping() {
   if (!profile) return;
   const confirmed = await confirmAction({
     title: `Forget the “${pattern}” mapping?`,
-    text: 'FlagSmith will ask where the flags are next time. Page storage is not changed.',
+    text: 'FlagLens will ask where the flags are next time. Page storage is not changed.',
     items: profile.sources.map((source) => `[${STORAGE_TAGS[source.storage]}] ${source.alias}`),
     confirmLabel: 'Reset Mapping'
   });
@@ -3003,7 +3003,7 @@ function cloneSelectedProfile() {
 }
 
 function exportSources() {
-  downloadJson('flagsmith_sources.json', { version: 1, domainProfiles: state.profiles });
+  downloadJson('flaglens_sources.json', { version: 1, domainProfiles: state.profiles });
 }
 
 async function importSources(file) {
@@ -3020,7 +3020,7 @@ async function importSources(file) {
     if (profile && profile.sources.length) incoming.set(profile.pattern, profile);
   }
   if (!incoming.size) {
-    toast(`${file.name} has no domain profiles FlagSmith can use.`, 'error');
+    toast(`${file.name} has no domain profiles FlagLens can use.`, 'error');
     return;
   }
   const replaced = state.profiles.filter((profile) => incoming.has(profile.pattern));
@@ -3825,7 +3825,7 @@ function wireEvents() {
   chrome.storage.onChanged.addListener(handleExternalChange);
 }
 
-/** Picks up changes saved by FlagSmith in another DevTools window. */
+/** Picks up changes saved by FlagLens in another DevTools window. */
 function handleExternalChange(changes, area) {
   if (area !== 'local') return;
   if (changes.lastWriter && changes.lastWriter.newValue && changes.lastWriter.newValue.id === INSTANCE_ID) return;
@@ -3845,7 +3845,7 @@ function handleExternalChange(changes, area) {
 }
 
 /** Called by devtools.js each time the user switches back to this panel. */
-window.__flagsmithOnPanelShown = () => {
+window.__flaglensOnPanelShown = () => {
   applyInspectorSize();
   syncFlags();
   if (state.setup.open) runScan();
@@ -3859,7 +3859,7 @@ async function start() {
     state.presets = saved.presets.map(normalizePreset).filter(Boolean);
     state.audit = saved.auditLog;
   } catch (error) {
-    toast(`Could not load saved FlagSmith settings: ${error.message}`, 'error');
+    toast(`Could not load saved FlagLens settings: ${error.message}`, 'error');
   }
   dom.autoReloadChk.checked = state.ui.autoReload;
   applyTheme();

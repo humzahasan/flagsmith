@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the FlagSmith toolbar icons (blue flag in front of a gear).
+"""Generate the FlagLens toolbar icons (blue flag in front of a gear).
 
 Usage:
     pip install Pillow

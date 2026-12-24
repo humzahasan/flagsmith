@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "🚩 FlagSmith: Dynamic Feature Flag Panel",
-  "short_name": "FlagSmith",
+  "name": "🚩 FlagLens: Dynamic Feature Flag Panel",
+  "short_name": "FlagLens",
   "version": "3.0.0",
   "description": "Discover, filter, toggle and preset client-side feature flags in LocalStorage, SessionStorage and Cookies, right inside DevTools.",
   "minimum_chrome_version": "105",
