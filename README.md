@@ -9,6 +9,7 @@ FlagLens has no built-in knowledge of any app. The first time you open it on a s
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Click **Load unpacked** and select this folder.
 3. Open DevTools on any site and choose the **🚩 FlagLens** tab. It may be behind the `»` menu.
+4. Read the privacy notice and choose **Agree and Continue**. FlagLens reads nothing from the page before that. It asks only once.
 
 Needs Chrome 105 or later. There is no build step.
 
@@ -54,7 +55,7 @@ Everything stays on your device. See the [privacy policy](PRIVACY.md) and [terms
 | `panel.js` | All panel behavior |
 | `generate_icons.py` | Regenerates the icons (needs Pillow) |
 | `PRIVACY.md`, `TERMS.md` | Privacy policy and terms of use |
-| `STORE_LISTING.md` | Chrome Web Store text and checklist |
+| `STORE_LISTING.md`, `store/` | Chrome Web Store text, checklist and screenshots |
 
 To package it for the Chrome Web Store:
 

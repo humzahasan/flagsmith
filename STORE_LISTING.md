@@ -1,6 +1,6 @@
 # Chrome Web Store submission
 
-Text to paste into the [developer dashboard](https://chrome.google.com/webstore/devconsole). Field names may differ slightly from the current dashboard. Google can remove an extension whose answers don't match its behavior or privacy policy, so update this file whenever either one changes.
+Text to paste into the [developer dashboard](https://chrome.google.com/webstore/devconsole). Field names may differ slightly from the current dashboard. Google can remove an extension whose answers don't match its behavior or privacy policy, so update this file whenever either one changes. If FlagLens starts reading, saving or sharing anything new, also update the notice in `panel.html` and raise `CONSENT_VERSION` in `panel.js`, which asks everyone to agree again.
 
 ## Store listing
 
@@ -30,7 +30,7 @@ WHAT YOU CAN DO
 • Export your setup and presets to share with your team.
 
 PRIVACY
-FlagLens reads the storage, cookies and page state of the tab you are inspecting, which can include sensitive values such as sign-in tokens. It uses them only to show and change what you ask for. Your setup, presets and last 75 changes, including old and new values, are saved on your device. Nothing is sent to the developer or anyone else.
+FlagLens reads the storage, cookies and page state of the tab you are inspecting, which can include sensitive values such as sign-in tokens. It uses them only to show and change what you ask for. Your setup, presets and last 75 changes, including old and new values, are saved on your device. Nothing is sent to the developer or anyone else. FlagLens explains this the first time you open it and reads nothing until you agree.
 
 GOOD TO KNOW
 • HttpOnly cookies cannot be read or changed.
@@ -38,7 +38,7 @@ GOOD TO KNOW
 • FlagLens works in the DevTools panel only. Open DevTools and choose the FlagLens tab.
 ```
 
-**Images:** the icon is `icon128.png`. At least one screenshot is required, at 1280×800 or 640×400 (up to five). A 440×280 promo tile is optional.
+**Images:** the icon is `icon128.png`. Upload the four 1280×800 screenshots from [`store/`](store) in order. They show made-up data on `shop.example.com`. At least one is required, and up to five are allowed. A 440×280 promo tile is optional.
 
 ## Privacy practices
 
@@ -51,7 +51,7 @@ FlagLens lets web developers find, view and change the client-side feature flags
 **Justification for `storage`**
 
 ```text
-Saves the user's own setup on their device: which storage keys hold flags on each site, presets, panel settings, and a log of the last 75 changes that is used for undo. Nothing is synced or sent anywhere.
+Saves the user's own setup on their device: which storage keys hold flags on each site, presets, panel settings, their agreement to the privacy notice, and a log of the last 75 changes that is used for undo. Nothing is synced or sent anywhere.
 ```
 
 **Remote code:** No. All code is in the package. The panel uses `chrome.devtools.inspectedWindow.eval()` to run functions from `panel.js` in the inspected page. It never downloads code.
@@ -82,7 +82,6 @@ https://github.com/humzahasan/flagsmith/blob/main/PRIVACY.md
 - [ ] Register as a developer, pay the one-time fee and turn on 2-Step Verification.
 - [ ] Add a contact email to the account. Google shows contact details on the listing.
 - [ ] Declare whether you are a trader or non-trader under EU law. Verified trader details are public.
-- [ ] Add at least one screenshot.
-- [ ] Decide how to ask for consent. Google's policy calls for telling users what data is handled, and getting their agreement, inside the extension before it handles any. Version 3.0.0 does not do this yet.
+- [ ] Upload the screenshots from `store/`.
 - [ ] Open the privacy policy URL in a private window to check that it loads.
 - [ ] Build the zip with the command in the [README](README.md) and upload it.
