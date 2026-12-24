@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlagLens</title>
+<style>
+/* ---------- Theme tokens ---------- */
+:root {
+  color-scheme: light;
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --bg: #ffffff;
+  --bg-subtle: #f5f7fa;
+  --bg-raised: #ffffff;
+  --bg-input: #ffffff;
+  --border: #d9dee5;
+  --border-strong: #b8c0cb;
+  --text: #1a1f26;
+  --text-muted: #57616e;
+  --accent: #1d5fd6;
+  --accent-text: #ffffff;
+  --on: #13793e;
+  --on-text: #ffffff;
+  --danger: #c02626;
+  --danger-text: #ffffff;
+  --warn: #8a5300;
+
+  --hover: rgba(29, 95, 214, 0.07);
+  --selected: rgba(29, 95, 214, 0.14);
+  --pulse: rgba(29, 95, 214, 0.38);
+  --focus-ring: rgba(29, 95, 214, 0.45);
+  --on-soft: rgba(19, 121, 62, 0.12);
+  --danger-soft: rgba(192, 38, 38, 0.10);
+  --warn-soft: rgba(217, 145, 0, 0.16);
+  --warn-border: rgba(217, 145, 0, 0.55);
+  --neutral-soft: rgba(87, 97, 110, 0.12);
+  --ls-text: #1d4f9e;
+  --ls-soft: rgba(29, 95, 214, 0.12);
+  --ss-text: #7a3aa8;
+  --ss-soft: rgba(139, 69, 189, 0.13);
+  --ck-text: #8a4a06;
+  --ck-soft: rgba(196, 112, 14, 0.15);
+  --backdrop: rgba(20, 26, 34, 0.42);
+  --shadow: 0 10px 32px rgba(20, 26, 34, 0.22);
+
+  --sidebar-width: 340px;
+}
+
+body.dark {
+  color-scheme: dark;
+  --bg: #1d1f23;
+  --bg-subtle: #24272c;
+  --bg-raised: #292c32;
+  --bg-input: #17191c;
+  --border: #383c44;
+  --border-strong: #555b66;
+  --text: #e6e9ee;
+  --text-muted: #a3abb8;
+  --accent: #7db0ff;
+  --accent-text: #0d1a2e;
+  --on: #5fd08d;
+  --on-text: #08210f;
+  --danger: #ff8f8f;
+  --danger-text: #2b0808;
+  --warn: #f5c063;
+
+  --hover: rgba(125, 176, 255, 0.08);
+  --selected: rgba(125, 176, 255, 0.18);
+  --pulse: rgba(125, 176, 255, 0.45);
+  --focus-ring: rgba(125, 176, 255, 0.55);
+  --on-soft: rgba(95, 208, 141, 0.15);
+  --danger-soft: rgba(255, 143, 143, 0.13);
+  --warn-soft: rgba(245, 192, 99, 0.15);
+  --warn-border: rgba(245, 192, 99, 0.45);
+  --neutral-soft: rgba(163, 171, 184, 0.15);
+  --ls-text: #a5c8ff;
+  --ls-soft: rgba(125, 176, 255, 0.17);
+  --ss-text: #dcb6f7;
+  --ss-soft: rgba(202, 143, 240, 0.17);
+  --ck-text: #f2bd80;
+  --ck-soft: rgba(242, 170, 89, 0.17);
+  --backdrop: rgba(0, 0, 0, 0.58);
+  --shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font: 12px/1.45 var(--font-ui);
+}
+
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: 13px; font-weight: 600; }
+h3 { font-size: 12px; font-weight: 600; }
+code, pre, .mono { font-family: var(--font-mono); font-size: 11.5px; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg-raised);
+  color: var(--text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--bg-subtle); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-text); font-weight: 600; }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
+.btn.danger { border-color: var(--danger); color: var(--danger); }
+.btn.danger:hover:not(:disabled) { background: var(--danger-soft); }
+.btn.danger-solid { border-color: var(--danger); background: var(--danger); color: var(--danger-text); font-weight: 600; }
+.btn.danger-solid:hover:not(:disabled) { filter: brightness(1.08); background: var(--danger); }
+.btn.small { min-height: 20px; padding: 0 6px; font-size: 11px; }
+.btn.icon { width: 26px; padding: 2px 0; flex-shrink: 0; }
+
+input[type="text"], input[type="search"], select, textarea {
+  min-height: 24px;
+  min-width: 0;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg-input);
+  color: var(--text);
+}
+input[type="checkbox"], input[type="radio"] { margin: 0; accent-color: var(--accent); }
+input::placeholder, textarea::placeholder { color: var(--text-muted); opacity: 1; }
+input[type="search"]::-webkit-search-cancel-button { display: none; }
+[aria-invalid="true"] { border-color: var(--danger) !important; }
+
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+
+.muted { color: var(--text-muted); }
+.grow { flex: 1 1 auto; min-width: 0; }
+.row { display: flex; align-items: center; gap: 6px; }
+.row.wrap { flex-wrap: wrap; }
+.check { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; cursor: pointer; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-only {
+  position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+.badge {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--neutral-soft);
+  color: var(--text-muted);
+  font-size: 10.5px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.badge.ok { background: var(--on-soft); color: var(--on); }
+.badge.warn { background: var(--warn-soft); color: var(--warn); }
+.badge.error { background: var(--danger-soft); color: var(--danger); }
+.tag {
+  flex-shrink: 0;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tag.localStorage { background: var(--ls-soft); color: var(--ls-text); }
+.tag.sessionStorage { background: var(--ss-soft); color: var(--ss-text); }
+.tag.cookie { background: var(--ck-soft); color: var(--ck-text); }
+
+.pill {
+  flex-shrink: 0;
+  min-width: 38px;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pill[aria-pressed="true"] { border-color: var(--on); background: var(--on); color: var(--on-text); }
+.pill:hover { filter: brightness(1.08); border-color: var(--text-muted); }
+
+/* ---------- Dirty banner and header ---------- */
+#dirtyBanner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: 4px 8px;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--warn-border);
+  background: var(--warn-soft);
+}
+
+#appHeader {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+#appHeader h1 { flex-shrink: 0; font-size: 13px; font-weight: 700; }
+#hostLabel { max-width: 34vw; }
+
+/* ---------- Workspace ---------- */
+/* clip, not hidden: focusing a field must never scroll these fixed regions. */
+#workspace, #mainPane, #drawer, .tab-panel { overflow: clip; }
+#workspace { display: flex; flex: 1 1 auto; min-height: 0; }
+
+#sidebar {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 var(--sidebar-width);
+  width: var(--sidebar-width);
+  min-width: 0;
+  background: var(--bg);
+}
+body.sidebar-collapsed #sidebar, body.sidebar-collapsed #vResizer { display: none; }
+
+.sidebar-head { display: flex; align-items: center; gap: 6px; flex-shrink: 0; padding: 6px 8px; border-bottom: 1px solid var(--border); background: var(--bg-subtle); }
+.sidebar-controls { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+#presetSelect, #scopeSelect { flex: 1 1 auto; width: 100%; min-width: 0; }
+
+.search-box { position: relative; display: flex; }
+.search-box input { width: 100%; padding-right: 26px; }
+.search-box button {
+  position: absolute; right: 3px; top: 3px;
+  width: 18px; height: 18px; padding: 0;
+  border: 0; border-radius: 4px; background: transparent; color: var(--text-muted); cursor: pointer;
+}
+.search-box button:hover { background: var(--neutral-soft); color: var(--text); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 20px; padding: 0 8px;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: transparent; color: var(--text-muted); font-size: 11px; cursor: pointer;
+}
+.chip:hover { border-color: var(--border-strong); color: var(--text); }
+.chip[aria-pressed="true"], .chip:has(input:checked) { border-color: var(--accent); background: var(--selected); color: var(--text); }
+.chip:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.chip:disabled { opacity: 0.6; cursor: default; }
+.chip input { position: absolute; opacity: 0; pointer-events: none; }
+
+#flagList { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+#flagList:focus-visible { outline-offset: -2px; }
+
+.flag-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 45px;
+}
+.flag-row.compact { contain-intrinsic-size: auto 29px; }
+.flag-row:hover { background: var(--hover); }
+.flag-row[aria-selected="true"] { border-left-color: var(--accent); background: var(--selected); }
+.flag-main { flex: 1 1 auto; min-width: 0; }
+.flag-meta { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.flag-meta .badge { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.flag-path { font-family: var(--font-mono); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flag-value { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flag-meta .flag-value { flex: 1 1 auto; min-width: 24px; }
+.flag-row.compact .flag-main { display: flex; align-items: center; gap: 8px; }
+.flag-row.compact .flag-path { flex: 0 1 auto; }
+.flag-row.compact .flag-value { flex: 1 1 24px; min-width: 24px; text-align: right; }
+
+@keyframes flag-pulse {
+  0% { background-color: var(--pulse); }
+  100% { background-color: transparent; }
+}
+.flag-row.pulse { animation: flag-pulse 900ms ease-out; }
+
+#listEmpty { flex: 1 1 auto; padding: 24px 16px; overflow-y: auto; text-align: center; color: var(--text-muted); }
+#listEmpty .btn { margin-top: 10px; }
+#listStatus { flex-shrink: 0; padding: 3px 8px; border-top: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-muted); font-size: 11px; }
+
+/* ---------- Splitters ---------- */
+#vResizer { flex: 0 0 6px; margin-left: -1px; border-left: 1px solid var(--border); cursor: col-resize; touch-action: none; }
+#hResizer { flex: 0 0 6px; border-top: 1px solid var(--border); cursor: row-resize; touch-action: none; }
+#vResizer:hover, #hResizer:hover, #vResizer:focus-visible, #hResizer:focus-visible, .resizing { background: var(--focus-ring); }
+body.dragging-x, body.dragging-x * { cursor: col-resize !important; user-select: none; }
+body.dragging-y, body.dragging-y * { cursor: row-resize !important; user-select: none; }
+
+/* ---------- Main pane ---------- */
+#mainPane { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; min-height: 0; }
+#mainTopBar {
+  display: none;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+body.sidebar-collapsed #mainTopBar { display: flex; }
+
+#inspector { display: flex; flex-direction: column; flex: 0 0 auto; min-height: 0; overflow-y: auto; }
+#mainPane.drawer-max #inspector, #mainPane.drawer-max #hResizer { display: none; }
+#inspectorEmpty { padding: 18px 12px; color: var(--text-muted); }
+#inspectorBody { display: flex; flex-direction: column; flex: 1 1 auto; gap: 6px; padding: 8px 10px; min-height: 0; }
+#inspectorBody > * { flex-shrink: 0; }
+.insp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; }
+#inspPath { flex: 1 1 200px; min-width: 0; font-family: var(--font-mono); font-size: 13px; font-weight: 600; overflow-wrap: anywhere; user-select: text; }
+#inspDescriptor { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); overflow-wrap: anywhere; user-select: text; }
+#editorBox {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.45;
+  resize: none;
+  tab-size: 2;
+}
+#editorBox.tall { height: clamp(120px, 34vh, 420px); }
+#inspector.sized #editorBox.tall { flex: 1 1 96px; height: auto; min-height: 72px; }
+
+/* ---------- Bottom drawer ---------- */
+#drawer { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+.drawer-bar {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+.tabs { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tab {
+  flex-shrink: 0;
+  padding: 6px 9px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tab:hover { color: var(--text); }
+.tab[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--text); font-weight: 600; }
+.tab:focus-visible { outline-offset: -2px; }
+
+.segmented { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.segmented > div { display: inline-flex; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; }
+.segmented button { min-height: 20px; padding: 0 7px; border: 0; border-left: 1px solid var(--border); background: var(--bg-raised); color: var(--text-muted); font-size: 11px; cursor: pointer; }
+.segmented button:first-child { border-left: 0; }
+.segmented button:hover { color: var(--text); }
+.segmented button[aria-pressed="true"] { background: var(--selected); color: var(--text); font-weight: 600; }
+.segmented button:focus-visible { outline-offset: -2px; }
+
+.tab-panel { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.panel-toolbar { display: flex; flex-wrap: wrap; align-items: center; flex-shrink: 0; gap: 6px; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.scroll-column { display: flex; flex-direction: column; flex: 1 1 auto; gap: 6px; min-height: 0; padding: 8px; overflow-y: auto; }
+.empty-note { padding: 16px 8px; color: var(--text-muted); text-align: center; }
+
+/* Flex children of a scrolling column must never be squeezed by their siblings. */
+.workspace-card, .redux-group, .timeline-row { flex-shrink: 0; }
+
+.workspace-card { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg-raised); }
+
+/* Audit log */
+.timeline-row { display: flex; flex-direction: column; gap: 2px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-raised); }
+.timeline-row.undone { opacity: 0.65; }
+.timeline-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.timeline-head time { flex-shrink: 0; color: var(--text-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.action { flex-shrink: 0; padding: 0 5px; border-radius: 4px; background: var(--neutral-soft); font-size: 10.5px; font-weight: 600; line-height: 16px; }
+.action.toggle, .action.update { background: var(--ls-soft); color: var(--ls-text); }
+.action.create { background: var(--on-soft); color: var(--on); }
+.action.delete, .action.purge { background: var(--danger-soft); color: var(--danger); }
+.action.preset { background: var(--ss-soft); color: var(--ss-text); }
+.diff { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; font-family: var(--font-mono); font-size: 11px; }
+.diff > span { overflow-wrap: anywhere; }
+.diff .old { color: var(--text-muted); text-decoration: line-through; }
+.diff .absent { color: var(--text-muted); font-style: italic; text-decoration: none; }
+.change-list { display: flex; flex-direction: column; gap: 3px; max-height: 220px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--border); overflow-y: auto; }
+.change-list > div { flex-shrink: 0; }
+
+/* Presets */
+.preset-layout { display: flex; flex: 1 1 auto; min-height: 0; }
+#presetList { flex: 0 0 180px; overflow-y: auto; border-right: 1px solid var(--border); }
+.preset-item {
+  display: flex; align-items: center; gap: 6px;
+  width: 100%; padding: 6px 8px;
+  border: 0; border-bottom: 1px solid var(--border); border-left: 3px solid transparent;
+  background: transparent; text-align: left; cursor: pointer;
+}
+.preset-item:hover { background: var(--hover); }
+.preset-item[aria-current="true"] { border-left-color: var(--accent); background: var(--selected); }
+.preset-item:focus-visible { outline-offset: -2px; }
+#presetEditor { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; min-height: 0; }
+#presetEditorBody { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+#presetRows { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.preset-table { width: 100%; border-collapse: collapse; }
+.preset-table th { position: sticky; top: 0; z-index: 1; padding: 4px 6px; border-bottom: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-muted); font-weight: 600; text-align: left; }
+.preset-table td { padding: 3px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.preset-table input { width: 100%; font-family: var(--font-mono); font-size: 11.5px; }
+.preset-table th:nth-child(1) { width: 46%; }
+.preset-table th:nth-child(2) { width: 26%; }
+.preset-table th:nth-child(4) { width: 34px; }
+.preset-table .live { max-width: 160px; font-size: 11px; }
+
+/* State search */
+.redux-group { border: 1px solid var(--border); border-radius: 6px; background: var(--bg-raised); overflow: hidden; }
+.group-head {
+  display: flex; align-items: center; gap: 6px;
+  width: 100%; padding: 5px 8px;
+  border: 0; background: var(--bg-subtle); text-align: left; cursor: pointer;
+}
+.group-head:hover { background: var(--hover); }
+.group-head:focus-visible { outline-offset: -2px; }
+.caret { flex-shrink: 0; width: 10px; color: var(--text-muted); transition: transform 120ms; }
+.group-head[aria-expanded="false"] .caret { transform: rotate(-90deg); }
+.group-key { flex: 0 1 auto; max-width: 45%; font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; }
+.hit { border-top: 1px solid var(--border); }
+.hit-line { display: flex; align-items: center; gap: 6px; padding: 3px 8px; }
+.hit-path { flex: 1 1 auto; min-width: 0; padding: 1px 0; border: 0; background: transparent; font-family: var(--font-mono); font-size: 11px; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.hit-path:hover { color: var(--accent); }
+.hit pre { max-height: 260px; margin: 0; padding: 8px; border-top: 1px solid var(--border); background: var(--bg-input); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+
+/* ---------- Setup wizard ---------- */
+#setupView { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.setup-head { display: flex; align-items: center; flex-shrink: 0; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.setup-body { display: flex; flex-direction: column; flex: 1 1 auto; gap: 10px; min-height: 0; padding: 10px 12px; overflow-y: auto; }
+.setup-body > * { width: 100%; max-width: 1080px; margin-inline: auto; }
+.setup-columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 10px; flex-shrink: 0; align-items: start; }
+.setup-foot { display: flex; flex-wrap: wrap; align-items: center; flex-shrink: 0; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--border); background: var(--bg-subtle); }
+.field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.field > span { color: var(--text-muted); font-size: 11px; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.form-grid .wide { grid-column: 1 / -1; }
+#scanPanel { display: flex; flex-direction: column; gap: 8px; }
+#scanResults { display: flex; flex-direction: column; gap: 5px; max-height: 340px; min-height: 60px; overflow-y: auto; }
+.scan-row { display: flex; flex-direction: column; flex-shrink: 0; gap: 4px; padding: 5px 7px; border: 1px solid var(--border); border-radius: 6px; }
+.scan-name { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; }
+.staged-row { display: flex; align-items: center; flex-shrink: 0; gap: 6px; padding: 5px 7px; border: 1px solid var(--border); border-radius: 6px; }
+.staged-row.editing { border-color: var(--accent); background: var(--selected); }
+#stagedList { display: flex; flex-direction: column; gap: 5px; }
+.hint { color: var(--text-muted); font-size: 11px; }
+.hint.warn { color: var(--warn); }
+
+/* ---------- Modals and toasts ---------- */
+.modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 12px; background: var(--backdrop); }
+.modal-card { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 460px; max-height: 100%; padding: 14px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-raised); box-shadow: var(--shadow); overflow-y: auto; }
+.modal-card > * { flex-shrink: 0; }
+.modal-actions { position: sticky; bottom: -14px; display: flex; justify-content: flex-end; gap: 8px; margin: 0 -14px -14px; padding: 10px 14px 14px; background: var(--bg-raised); }
+.modal textarea { width: 100%; min-height: 58px; font-family: var(--font-mono); font-size: 12px; resize: vertical; }
+#confirmItems { max-height: 132px; margin: 0; padding: 6px 8px 6px 24px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-subtle); font-family: var(--font-mono); font-size: 11px; overflow-y: auto; }
+#confirmItems li { overflow-wrap: anywhere; }
+
+#toastStack { position: fixed; left: 50%; bottom: 12px; z-index: 60; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; width: max-content; max-width: min(400px, calc(100vw - 24px)); pointer-events: none; }
+/* While a dialog is open, messages move to the top so they never cover its buttons. */
+.modal:not([hidden]) ~ #toastStack { top: 12px; bottom: auto; }
+.toast { display: flex; align-items: flex-start; gap: 8px; padding: 7px 8px 7px 11px; border: 1px solid var(--border-strong); border-left: 4px solid var(--accent); border-radius: 6px; background: var(--bg-raised); box-shadow: var(--shadow); overflow-wrap: anywhere; }
+.toast.success { border-left-color: var(--on); }
+.toast.warn { border-left-color: var(--warn); }
+.toast.error { border-left-color: var(--danger); }
+.toast button { flex-shrink: 0; pointer-events: auto; padding: 0 3px; border: 0; background: transparent; color: var(--text-muted); cursor: pointer; }
+
+/* ---------- Right-docked narrow mode ---------- */
+#toolsBtn { display: none; }
+
+@media (max-width: 640px) {
+  .label-wide { display: none; }
+  #vResizer, #collapseBtn { display: none; }
+  body.sidebar-collapsed #sidebar { display: flex; }
+  #sidebar { flex: 1 1 auto; width: 100%; }
+  #toolsBtn { display: inline-flex; }
+  #mainTopBar { display: flex; }
+  body[data-view="list"] #mainPane { display: none; }
+  body[data-view="detail"] #sidebar { display: none; }
+  #inspPath { flex-basis: calc(100% - 96px); }
+  #hostLabel { max-width: none; }
+  #profileLabel { display: none; }
+  .drawer-bar { flex-wrap: wrap; gap: 2px 8px; padding-bottom: 3px; }
+  .preset-layout { flex-direction: column; }
+  #presetList { flex: 0 0 auto; max-height: 96px; border-right: 0; border-bottom: 1px solid var(--border); }
+  .setup-columns { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Short panels, such as DevTools docked to the bottom ---------- */
+@media (max-height: 460px) {
+  #appHeader { padding-block: 3px; }
+  #dirtyBanner { padding-block: 2px; }
+  .sidebar-head { padding-block: 4px; }
+  .sidebar-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; padding-block: 4px; }
+  #filterChips { grid-column: 1 / -1; }
+  #listStatus { display: none; }
+  #inspectorBody { gap: 4px; padding-block: 5px; }
+  #editorBox.tall { height: clamp(64px, 26vh, 120px); }
+  .tab { padding-block: 4px; }
+  .panel-toolbar { padding-block: 4px; }
+  .setup-body { padding-top: 6px; }
+  .modal { padding: 6px; }
+  .modal-card { gap: 6px; }
+  #confirmItems { max-height: 74px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flag-row.pulse { animation-duration: 1ms; }
+  .caret { transition: none; }
+}
+</style>
+</head>
+<body data-view="list">
+
+<div id="dirtyBanner" role="status" hidden>
+  <span class="grow">⚡ Storage modified — reload the inspected tab to apply runtime flag changes</span>
+  <button type="button" class="btn small primary" id="dirtyReloadBtn">↻ Reload Tab Now</button>
+  <button type="button" class="btn small" id="dirtyDismissBtn">Dismiss</button>
+</div>
+
+<header id="appHeader">
+  <h1>🚩 <span class="label-wide">FlagLens</span></h1>
+  <span id="hostLabel" class="mono ellipsis">Connecting…</span>
+  <span id="profileLabel" class="badge ellipsis" hidden></span>
+  <span class="grow"></span>
+  <button type="button" class="btn" id="sourcesBtn" title="Configure flag sources for this site">⚙ Sources</button>
+  <button type="button" class="btn" id="newFlagBtn" title="Create a flag in a configured source">+ New</button>
+  <button type="button" class="btn" id="syncBtn" title="Re-read page storage" aria-label="Sync">🔄 <span class="label-wide">Sync</span></button>
+  <button type="button" class="btn icon" id="reloadBtn" title="Reload the inspected tab" aria-label="Reload the inspected tab">↻</button>
+  <button type="button" class="btn icon" id="themeBtn" title="Switch theme" aria-label="Switch theme">🌙</button>
+</header>
+
+<main id="workspace">
+  <aside id="sidebar" aria-label="Feature flags">
+    <div class="sidebar-head">
+      <select id="presetSelect" aria-label="Preset"></select>
+      <label class="check" title="Reload the inspected tab after applying a preset"><input type="checkbox" id="autoReloadChk"> Auto-Reload</label>
+      <button type="button" class="btn small primary" id="applyPresetBtn">Apply</button>
+      <button type="button" class="btn small" id="toolsBtn" title="Open the inspector and tools">🛠 Tools</button>
+      <button type="button" class="btn small" id="collapseBtn" title="Collapse sidebar (Ctrl/Cmd + B)" aria-label="Collapse sidebar">⇤</button>
+    </div>
+    <div class="sidebar-controls">
+      <div class="search-box">
+        <input type="search" id="keyInput" placeholder="Filter by key or value  ( / )" aria-label="Filter flags" aria-controls="flagList" autocomplete="off" spellcheck="false">
+        <button type="button" id="clearSearchBtn" aria-label="Clear filter" hidden>✕</button>
+      </div>
+      <select id="scopeSelect" aria-label="Source scope"></select>
+      <div id="filterChips" class="chips" role="group" aria-label="Filter by state">
+        <button type="button" class="chip" data-filter="all" aria-pressed="true">All <span data-count="all">0</span></button>
+        <button type="button" class="chip" data-filter="on" aria-pressed="false">ON <span data-count="on">0</span></button>
+        <button type="button" class="chip" data-filter="off" aria-pressed="false">OFF <span data-count="off">0</span></button>
+        <button type="button" class="chip" data-filter="other" aria-pressed="false">Other <span data-count="other">0</span></button>
+      </div>
+    </div>
+    <div id="flagList" role="listbox" tabindex="0" aria-label="Flags"></div>
+    <div id="listEmpty" hidden>
+      <p id="listEmptyText"></p>
+      <button type="button" class="btn" id="listEmptyBtn" hidden></button>
+    </div>
+    <div id="listStatus" role="status"></div>
+  </aside>
+
+  <div id="vResizer" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize sidebar" aria-valuemin="220" aria-valuemax="620" aria-valuenow="340" title="Drag to resize, double-click to reset"></div>
+
+  <section id="mainPane" aria-label="Inspector and tools">
+    <div id="mainTopBar">
+      <button type="button" class="btn small" id="flagsListBtn" title="Show the flags list (Ctrl/Cmd + B)">☰ Flags List</button>
+      <span id="topBarPath" class="mono ellipsis muted"></span>
+    </div>
+
+    <div id="inspector">
+      <div id="inspectorEmpty">Select a flag to inspect it. Use ↑ and ↓ to move through the list and Space to flip a flag.</div>
+      <div id="inspectorBody" hidden>
+        <div class="insp-head">
+          <span id="inspStorageTag" class="tag"></span>
+          <div id="inspPath"></div>
+          <button type="button" class="pill" id="inspPill" aria-pressed="false" aria-label="Flag state">OFF</button>
+          <button type="button" class="btn small" id="copyPathBtn">📋 Copy Path</button>
+          <button type="button" class="btn small" id="copyValueBtn">📋 Copy Value</button>
+          <button type="button" class="btn small" id="flipBtn">⚡ Flip State</button>
+          <button type="button" class="btn small danger" id="deleteBtn">🗑️ Delete</button>
+        </div>
+        <div id="inspDescriptor"></div>
+        <textarea id="editorBox" aria-label="Flag value" aria-describedby="editorBadge" spellcheck="false" autocomplete="off"></textarea>
+        <div class="row wrap">
+          <span id="editorBadge" class="badge" role="status"></span>
+          <span id="editorDirtyBadge" class="badge warn" hidden>Unsaved</span>
+          <span class="grow"></span>
+          <button type="button" class="btn small" id="formatBtn" title="Pretty-print JSON">{ } Format</button>
+          <button type="button" class="btn small" id="addToPresetBtn">📦 Add to Preset</button>
+          <button type="button" class="btn small primary" id="commitBtn" title="Ctrl/Cmd + Enter or Ctrl/Cmd + S">💾 Commit Changes</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="hResizer" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Resize inspector" title="Drag to resize, double-click to reset"></div>
+
+    <div id="drawer">
+      <div class="drawer-bar">
+        <div class="tabs" id="drawerTabs" role="tablist" aria-label="Tools">
+          <button type="button" class="tab" role="tab" id="tabAudit" data-tab="audit" aria-controls="panelAudit" aria-selected="true">⏳ Audit Log</button>
+          <button type="button" class="tab" role="tab" id="tabPresets" data-tab="presets" aria-controls="panelPresets" aria-selected="false" tabindex="-1">📦 Presets</button>
+          <button type="button" class="tab" role="tab" id="tabState" data-tab="state" aria-controls="panelState" aria-selected="false" tabindex="-1">⚛️ State Search</button>
+          <button type="button" class="tab" role="tab" id="tabEnv" data-tab="env" aria-controls="panelEnv" aria-selected="false" tabindex="-1">⚙️ Environment</button>
+        </div>
+        <span class="grow"></span>
+        <div class="segmented" id="layoutControls" role="group" aria-label="Editor layout">
+          <span class="muted">Layout:</span>
+          <div>
+            <button type="button" data-layout="auto" aria-pressed="true" title="Compact editor for simple values, tall editor for JSON">Auto</button>
+            <button type="button" data-layout="expanded" aria-pressed="false" title="Always use a tall editor">Expanded</button>
+            <button type="button" data-layout="compact" aria-pressed="false" title="Always use a 44px editor">Compact</button>
+          </div>
+        </div>
+        <button type="button" class="btn small" id="drawerMaxBtn" aria-pressed="false">⤢ Max</button>
+      </div>
+
+      <div class="tab-panel" id="panelAudit" role="tabpanel" aria-labelledby="tabAudit">
+        <div class="panel-toolbar">
+          <span id="auditSummary" class="muted grow"></span>
+          <button type="button" class="btn small" id="auditClearBtn">Clear Log</button>
+        </div>
+        <div id="auditList" class="scroll-column"></div>
+      </div>
+
+      <div class="tab-panel" id="panelPresets" role="tabpanel" aria-labelledby="tabPresets" hidden>
+        <div class="panel-toolbar">
+          <button type="button" class="btn small" id="presetNewBtn">+ New Preset</button>
+          <button type="button" class="btn small" id="presetImportBtn">📥 Import JSON</button>
+          <button type="button" class="btn small" id="presetExportBtn" title="Export the selected preset as a flat JSON dictionary">📤 Export JSON</button>
+          <input type="file" id="presetImportFile" accept=".json,application/json" multiple hidden>
+        </div>
+        <div class="preset-layout">
+          <div id="presetList" role="group" aria-label="Saved presets"></div>
+          <div id="presetEditor">
+            <div id="presetEditorEmpty" class="empty-note">Create a preset, or use “📦 Add to Preset” in the inspector, to save a set of flag values you can apply in one click.</div>
+            <div id="presetEditorBody" hidden>
+              <div class="panel-toolbar">
+                <input type="text" id="presetNameInput" class="grow" aria-label="Preset name" autocomplete="off" spellcheck="false">
+                <span id="presetDirtyBadge" class="badge warn" hidden>Unsaved</span>
+                <button type="button" class="btn small" id="presetAddRowBtn">+ Row</button>
+                <button type="button" class="btn small primary" id="presetSaveBtn">💾 Save</button>
+                <button type="button" class="btn small" id="presetApplyBtn">Apply</button>
+                <button type="button" class="btn small danger" id="presetDeleteBtn">🗑️ Delete</button>
+              </div>
+              <div id="presetRows"></div>
+              <datalist id="presetPathOptions"></datalist>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panelState" role="tabpanel" aria-labelledby="tabState" hidden>
+        <div class="panel-toolbar">
+          <input type="search" id="stateTermInput" class="grow" placeholder="Search state (Enter = partial, Shift+Enter = exact)" aria-label="State search term" autocomplete="off" spellcheck="false">
+          <div class="chips" role="radiogroup" aria-label="Match">
+            <label class="chip"><input type="radio" name="stateMatch" value="both" checked> Both</label>
+            <label class="chip"><input type="radio" name="stateMatch" value="keys"> Keys</label>
+            <label class="chip"><input type="radio" name="stateMatch" value="values"> Values</label>
+          </div>
+          <button type="button" class="btn small primary" id="statePartialBtn">Partial</button>
+          <button type="button" class="btn small" id="stateExactBtn">Exact</button>
+        </div>
+        <div class="panel-toolbar">
+          <input type="text" id="statePathInput" class="mono grow" placeholder="Global path (optional), e.g. window.__APP_STATE__" aria-label="Custom global path" autocomplete="off" spellcheck="false">
+          <input type="search" id="stateFilterInput" class="grow" placeholder="Filter results" aria-label="Filter results" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn small" id="stateCollapseBtn" disabled>Collapse All</button>
+        </div>
+        <div id="stateResults" class="scroll-column">
+          <div id="stateSummary" class="muted" role="status">Searches the page's Redux store or Next.js data. Leave the path empty to detect it automatically.</div>
+          <div id="stateGroups" style="display: contents"></div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panelEnv" role="tabpanel" aria-labelledby="tabEnv" hidden>
+        <div class="scroll-column">
+          <div class="workspace-card">
+            <h3>Configured sources</h3>
+            <div id="envSources"></div>
+          </div>
+          <div class="workspace-card">
+            <h3>Reset configured sources</h3>
+            <p class="muted">Deletes only the keys and cookies mapped for this site. Everything else, including auth and session tokens, stays in place.</p>
+            <div><button type="button" class="btn danger" id="envResetBtn">Reset Configured Sources</button></div>
+          </div>
+          <div class="workspace-card">
+            <h3>Clear origin storage</h3>
+            <p class="muted">Deletes every key for this origin, including anything that keeps you signed in.</p>
+            <div class="row wrap">
+              <button type="button" class="btn danger" id="envClearLocalBtn">Clear All LocalStorage</button>
+              <button type="button" class="btn danger" id="envClearSessionBtn">Clear SessionStorage</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section id="setupView" aria-labelledby="setupTitle" hidden>
+  <div class="setup-head">
+    <h2 id="setupTitle" class="grow">🎯 First-Time Setup</h2>
+    <button type="button" class="btn small" id="setupCloseBtn">Close</button>
+  </div>
+  <div class="setup-body">
+    <p id="setupIntro" class="muted"></p>
+
+    <div class="workspace-card">
+      <h3>1. Domain rule</h3>
+      <div class="row wrap">
+        <input type="text" id="domainPatternInput" class="mono grow" placeholder="app.example.com, *.example.com or *" aria-label="Domain pattern" aria-describedby="domainHint" autocomplete="off" spellcheck="false">
+        <button type="button" class="btn small" id="useRootBtn"></button>
+        <button type="button" class="btn small" id="useHostBtn"></button>
+        <button type="button" class="btn small" id="useAllBtn">Use * (All Sites)</button>
+      </div>
+      <p id="domainHint" class="hint" role="status"></p>
+      <div class="row wrap">
+        <select id="profileSelect" class="grow" aria-label="Saved domain profiles"></select>
+        <button type="button" class="btn small" id="profileLoadBtn" title="Edit the selected profile">Load</button>
+        <button type="button" class="btn small" id="profileCloneBtn" title="Copy its sources into the domain rule above">Clone Sources</button>
+        <button type="button" class="btn small" id="sourcesImportBtn">📥 Import</button>
+        <button type="button" class="btn small" id="sourcesExportBtn">📤 Export</button>
+        <input type="file" id="sourcesImportFile" accept=".json,application/json" hidden>
+      </div>
+    </div>
+
+    <div class="setup-columns">
+      <div class="workspace-card">
+        <div class="row">
+          <h3 class="grow">2A. Live storage scanner</h3>
+          <button type="button" class="btn small" id="rescanBtn">🔄 Rescan</button>
+        </div>
+        <div class="tabs" id="scanTabs" role="tablist" aria-label="Storage to scan">
+          <button type="button" class="tab" role="tab" id="scanTabLocal" data-storage="localStorage" aria-controls="scanPanel" aria-selected="true">📦 LocalStorage</button>
+          <button type="button" class="tab" role="tab" id="scanTabSession" data-storage="sessionStorage" aria-controls="scanPanel" aria-selected="false" tabindex="-1">⚡ SessionStorage</button>
+          <button type="button" class="tab" role="tab" id="scanTabCookie" data-storage="cookie" aria-controls="scanPanel" aria-selected="false" tabindex="-1">🍪 Cookies</button>
+        </div>
+        <div id="scanPanel" role="tabpanel" aria-labelledby="scanTabLocal">
+          <div id="scanPrefixes" class="chips" hidden></div>
+          <div id="scanResults"></div>
+        </div>
+      </div>
+
+      <form class="workspace-card" id="sourceForm" novalidate>
+        <h3 id="sourceFormTitle">2B. Add a source manually</h3>
+        <div class="form-grid">
+          <label class="field"><span>Storage</span>
+            <select id="srcStorage">
+              <option value="localStorage">localStorage</option>
+              <option value="sessionStorage">sessionStorage</option>
+              <option value="cookie">cookie</option>
+            </select>
+          </label>
+          <label class="field"><span>Data structure</span>
+            <select id="srcMode">
+              <option value="json">JSON Dictionary Key</option>
+              <option value="prefix">Key/Cookie Prefix</option>
+              <option value="single">Single Key/Cookie</option>
+            </select>
+          </label>
+          <label class="field wide"><span id="srcKeyLabel">Key</span>
+            <input type="text" id="srcKey" class="mono" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field wide" id="srcSubPathField"><span>Sub-path (optional, dot-separated)</span>
+            <input type="text" id="srcSubPath" class="mono" placeholder="features.flags" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field wide"><span>Scope alias (shown in the sidebar and in presets)</span>
+            <input type="text" id="srcAlias" class="mono" placeholder="Defaults to the key name" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field" id="srcCookiePathField" hidden><span>Cookie path</span>
+            <input type="text" id="srcCookiePath" class="mono" value="/" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field" id="srcCookieDomainField" hidden><span>Cookie domain (optional)</span>
+            <input type="text" id="srcCookieDomain" class="mono" placeholder=".example.com" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="check wide" id="srcUrlEncodedField" hidden><input type="checkbox" id="srcUrlEncoded" checked> URL-encode cookie values</label>
+        </div>
+        <div class="row">
+          <button type="submit" class="btn" id="srcSubmitBtn">+ Add Source</button>
+          <button type="button" class="btn" id="srcCancelBtn" hidden>Cancel Edit</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="workspace-card">
+      <h3>3. Staged sources <span id="stagedCount" class="badge">0</span></h3>
+      <div id="stagedList"></div>
+    </div>
+  </div>
+  <div class="setup-foot">
+    <button type="button" class="btn danger" id="setupResetBtn">Reset Domain Mapping</button>
+    <span class="grow"></span>
+    <button type="button" class="btn primary" id="setupSaveBtn">💾 Save Sources &amp; Load Flags</button>
+  </div>
+</section>
+
+<div class="modal" id="newFlagModal" role="dialog" aria-modal="true" aria-labelledby="newFlagTitle" hidden>
+  <form class="modal-card" id="newFlagForm" novalidate>
+    <h2 id="newFlagTitle">New flag</h2>
+    <label class="field"><span>Source</span><select id="newFlagSource"></select></label>
+    <label class="field"><span id="newFlagKeyLabel">Path</span>
+      <input type="text" id="newFlagKey" class="mono" autocomplete="off" spellcheck="false">
+    </label>
+    <p id="newFlagHint" class="hint"></p>
+    <label class="field"><span>Value</span><textarea id="newFlagValue" spellcheck="false">true</textarea></label>
+    <div class="row wrap" id="newFlagTemplates">
+      <span class="muted">Templates:</span>
+      <button type="button" class="chip mono" data-template="true">true</button>
+      <button type="button" class="chip mono" data-template="false">false</button>
+      <button type="button" class="chip mono" data-template="&quot;Y&quot;">"Y"</button>
+      <span class="grow"></span>
+      <span id="newFlagBadge" class="badge" role="status"></span>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="newFlagCancelBtn">Cancel</button>
+      <button type="submit" class="btn primary" id="newFlagCreateBtn">Create Flag</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal" id="addToPresetModal" role="dialog" aria-modal="true" aria-labelledby="addToPresetTitle" hidden>
+  <form class="modal-card" id="addToPresetForm" novalidate>
+    <h2 id="addToPresetTitle">Add to preset</h2>
+    <div class="mono" id="addToPresetPath" style="overflow-wrap: anywhere"></div>
+    <label class="field"><span>Preset</span><select id="addToPresetSelect"></select></label>
+    <label class="field" id="addToPresetNameField"><span>New preset name</span>
+      <input type="text" id="addToPresetName" autocomplete="off" spellcheck="false">
+    </label>
+    <label class="field"><span>Value to save</span><textarea id="addToPresetValue" spellcheck="false"></textarea></label>
+    <div class="row"><span id="addToPresetBadge" class="badge" role="status"></span></div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="addToPresetCancelBtn">Cancel</button>
+      <button type="submit" class="btn primary" id="addToPresetSaveBtn">Save to Preset</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal" id="confirmActionModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText" hidden>
+  <div class="modal-card">
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmText"></p>
+    <ul id="confirmItems" hidden></ul>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="confirmCancelBtn">Cancel</button>
+      <button type="button" class="btn danger-solid" id="confirmOkBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastStack" role="status" aria-live="polite"></div>
+
+<script src="panel.js"></script>
+</body>
+</html>

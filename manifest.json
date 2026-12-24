@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "🚩 FlagLens: Dynamic Feature Flag Panel",
+  "short_name": "FlagLens",
+  "version": "3.0.0",
+  "description": "Discover, filter, toggle and preset client-side feature flags in LocalStorage, SessionStorage and Cookies, right inside DevTools.",
+  "minimum_chrome_version": "105",
+  "devtools_page": "devtools.html",
+  "permissions": ["storage"],
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+  }
+}
