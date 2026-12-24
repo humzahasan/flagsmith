@@ -40,6 +40,10 @@ Reopen this view at any time with **⚙ Sources**. Export the mappings to share 
 - **Cookies:** page scripts cannot see HttpOnly cookies, or read a cookie's path, domain or expiry. If a cookie was set with a specific path or domain, enter the same values in **⚙ Sources**. FlagLens refuses a write that would create a duplicate. Cookies it writes last one year, use `SameSite=Lax`, and are `Secure` on HTTPS.
 - **Undo:** the audit log keeps the last 75 changes. Undo works only on the site where the change was made. After **Clear All LocalStorage** or **Clear SessionStorage**, undo works only until DevTools closes, because that data can include session tokens and is never saved.
 
+## Privacy
+
+Everything stays on your device. See the [privacy policy](PRIVACY.md) and [terms of use](TERMS.md).
+
 ## Files
 
 | File | Purpose |
@@ -49,6 +53,8 @@ Reopen this view at any time with **⚙ Sources**. Export the mappings to share 
 | `panel.html` | Markup and styles |
 | `panel.js` | All panel behavior |
 | `generate_icons.py` | Regenerates the icons (needs Pillow) |
+| `PRIVACY.md`, `TERMS.md` | Privacy policy and terms of use |
+| `STORE_LISTING.md` | Chrome Web Store text and checklist |
 
 To package it for the Chrome Web Store:
 
